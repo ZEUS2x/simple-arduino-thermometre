@@ -1,0 +1,83 @@
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+#define LMPIN A0
+#define BUTTON_ON 2
+#define BUTTON_OFF 4
+#define TEMP_THRESHOLD 30
+
+bool isRunning = false;
+bool wasHot = false;
+
+float getTemperature() {
+  long sum = 0;
+  for (int i = 0; i < 10; i++) {
+    sum += analogRead(LMPIN);
+    delay(10);
+  }
+  float avg = sum / 10.0;
+  float voltage = avg * (5.0 / 1023.0);
+  return voltage * 100.0;
+}
+
+void setup() {
+  lcd.init();
+  lcd.backlight();
+  pinMode(BUTTON_ON, INPUT_PULLUP);
+  pinMode(BUTTON_OFF, INPUT_PULLUP);
+
+  lcd.setCursor(0, 0);
+  lcd.print(" Temp Monitor   ");
+  lcd.setCursor(0, 1);
+  lcd.print(" Press ON btn   ");
+}
+
+void loop() {
+  if (digitalRead(BUTTON_ON) == LOW) {
+    isRunning = true;
+    wasHot = false;
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Measuring Temp..");
+    delay(2000);
+    lcd.clear();
+  }
+
+  if (digitalRead(BUTTON_OFF) == LOW) {
+    isRunning = false;
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("  System Off    ");
+    lcd.setCursor(0, 1);
+    lcd.print(" Press ON btn   ");
+    delay(500);
+  }
+
+  if (isRunning) {
+    float temperature = getTemperature();
+
+    lcd.setCursor(0, 0);
+    lcd.print("Temp:           ");
+    lcd.setCursor(6, 0);
+    lcd.print(temperature);
+    lcd.print(" C");
+
+    bool isHot = temperature > TEMP_THRESHOLD;
+
+    if (isHot && !wasHot) {
+      wasHot = true;
+      lcd.setCursor(0, 1);
+      lcd.print("WARNING! Too Hot");
+    } else if (!isHot && wasHot) {
+      wasHot = false;
+      lcd.setCursor(0, 1);
+      lcd.print("Temp is Stable  ");
+    } else if (!isHot && !wasHot) {
+      lcd.setCursor(0, 1);
+      lcd.print("Temp is Stable  ");
+    }
+  }
+
+  delay(200);
+}
