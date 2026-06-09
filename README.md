@@ -37,5 +37,9 @@ exceeds 30°C.
 ## Libraries
 - LiquidCrystal I2C by Frank de Brabander
 
+- ## wiring
+- <img width="1071" height="586" alt="image" src="https://github.com/user-attachments/assets/fd6e4668-3635-4844-bbe6-c8ee7a295e15" />
+
+
 ## Author
 Made by ZEUS2x
